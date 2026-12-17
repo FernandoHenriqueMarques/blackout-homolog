@@ -1,0 +1,180 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/images/logo/logo-blackout.png';
+import Icon from './Icon.astro';
+import { EMPRESA, LOJAS, enderecoLinha, whatsappLink } from '../data/site';
+import { PRODUTOS } from '../data/produtos';
+import { url } from '../lib/util';
+
+const ano = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <Image src={logo} alt="Blackout Cortinas, Persianas e Toldos" width={190} height={32} densities={[1, 2]} />
+      <p>Há mais de {EMPRESA.anosExperiencia} anos transformando ambientes no Ceará e no Rio Grande do Norte.</p>
+      <div class="footer-social">
+        <a href={EMPRESA.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram da Blackout">
+          <Icon name="instagram" size={22} />
+        </a>
+        <a href={EMPRESA.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook da Blackout">
+          <Icon name="facebook" size={22} />
+        </a>
+      </div>
+    </div>
+
+    {
+      LOJAS.map((loja) => (
+        <div class="footer-col">
+          <h2 class="footer-title">
+            <a href={url(`/lojas/${loja.slug}/`)}>{loja.nome}</a>
+          </h2>
+          <p>
+            <Icon name="pin" size={16} />
+            <span>{enderecoLinha(loja)} — {loja.cidade}/{loja.uf}
+            </span>
+          </p>
+          <p>
+            <Icon name="whatsapp" size={16} />
+            <a href={whatsappLink(loja)} target="_blank" rel="noopener noreferrer">
+              {loja.telefoneExibicao}
+            </a>
+          </p>
+          {loja.horariosTexto.map((h) => (
+            <p>
+              <Icon name="clock" size={16} />
+              <span>{h}</span>
+            </p>
+          ))}
+        </div>
+      ))
+    }
+
+    <div class="footer-col">
+      <h2 class="footer-title"><a href={url('/produtos/')}>Produtos</a></h2>
+      <ul class="footer-produtos">
+        {PRODUTOS.map((p) => <li><a href={url(`/produtos/${p.slug}/`)}>{p.nome}</a></li>)}
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bottom container">
+    <span>© {ano} {EMPRESA.nome}. Todos os direitos reservados.</span>
+    <nav aria-label="Institucional">
+      <a href={url('/sobre/')}>Sobre nós</a>
+      <a href={url('/perguntas-frequentes/')}>Perguntas frequentes</a>
+    </nav>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background-color: var(--color-dark);
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    padding-top: var(--space-xl);
+    padding-bottom: 96px; /* espaço para o botão flutuante */
+  }
+
+  .footer-grid {
+    display: grid;
+    gap: var(--space-lg);
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 700px) {
+    .footer-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .footer-grid {
+      grid-template-columns: 1.2fr 1fr 1fr 0.9fr;
+    }
+  }
+
+  .footer-brand img {
+    height: 32px;
+    width: auto;
+    margin-bottom: var(--space-sm);
+  }
+
+  .footer-brand p {
+    font-size: var(--font-size-sm);
+  }
+
+  .footer-title {
+    font-size: var(--font-size-md);
+    margin-bottom: var(--space-sm);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .footer-col p {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+    font-size: var(--font-size-sm);
+    margin-bottom: 0.5rem;
+  }
+
+  .footer-col p :global(svg) {
+    color: var(--color-primary-strong);
+    flex-shrink: 0;
+    margin-top: 0.25rem;
+  }
+
+  .footer-col a:hover,
+  .footer-bottom a:hover {
+    color: var(--color-primary-strong);
+  }
+
+  .footer-produtos {
+    columns: 2;
+    font-size: var(--font-size-sm);
+    color: var(--color-gray-light);
+  }
+
+  .footer-produtos li {
+    padding: 0.2rem 0;
+    break-inside: avoid;
+  }
+
+  .footer-social {
+    display: flex;
+    gap: var(--space-sm);
+  }
+
+  .footer-social a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.08);
+    transition: background-color var(--transition-base);
+  }
+
+  .footer-social a:hover {
+    background-color: var(--color-primary);
+  }
+
+  .footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    margin-top: var(--space-lg);
+    padding-top: var(--space-md);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: var(--font-size-xs);
+    color: var(--color-gray-light);
+  }
+
+  .footer-bottom nav {
+    display: flex;
+    gap: var(--space-md);
+  }
+</style>

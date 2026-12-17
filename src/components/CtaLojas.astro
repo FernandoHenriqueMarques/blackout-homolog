@@ -1,0 +1,59 @@
+---
+import Icon from './Icon.astro';
+import { LOJAS, whatsappLink } from '../data/site';
+interface Props {
+  assunto?: string;
+  titulo?: string;
+  texto?: string;
+}
+const { assunto, titulo = 'Peça seu orçamento', texto = 'Fale com a loja mais próxima pelo WhatsApp e agende a medição.' } = Astro.props;
+---
+
+<div class="cta-lojas">
+  <div>
+    <h2>{titulo}</h2>
+    <p>{texto}</p>
+  </div>
+  <div class="cta-botoes">
+    {
+      LOJAS.map((loja) => (
+        <a class="btn btn-primary" href={whatsappLink(loja, assunto)} target="_blank" rel="noopener noreferrer">
+          <Icon name="whatsapp" size={18} />
+          Blackout {loja.cidade}
+        </a>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .cta-lojas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    padding: var(--space-lg) var(--space-md);
+    border: 1px solid rgba(195, 0, 0, 0.5);
+    background: linear-gradient(135deg, #1a0000, var(--color-gray-dark));
+    border-radius: 12px;
+  }
+  h2 {
+    font-size: var(--font-size-xl);
+    margin-bottom: 0.25rem;
+  }
+  p {
+    margin: 0;
+  }
+  .cta-botoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+  }
+  @media (max-width: 599px) {
+    .cta-botoes,
+    .cta-botoes a {
+      width: 100%;
+    }
+  }
+</style>

@@ -1,0 +1,117 @@
+---
+import '@fontsource/source-sans-3/latin-400.css';
+import '@fontsource/source-sans-3/latin-600.css';
+import '@fontsource/source-sans-3/latin-700.css';
+import '../styles/global.css';
+
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import WhatsAppFloat from '../components/WhatsAppFloat.astro';
+import { EMPRESA, IS_HOMOLOG } from '../data/site';
+import { absUrl, limpar, url } from '../lib/util';
+import { organizacao } from '../lib/schema';
+
+interface Props {
+  title: string;
+  description: string;
+  /** caminho (sem base) de uma imagem 1200×630 em /public, ou URL absoluta */
+  image?: string;
+  imageAlt?: string;
+  /** objetos schema.org extras (Organization já entra em todas as páginas) */
+  schema?: (object | null)[];
+  /** assunto usado na mensagem do botão flutuante de WhatsApp */
+  assuntoWhatsapp?: string;
+  type?: 'website' | 'article';
+}
+
+const { title, description, image = '/og-image.jpg', imageAlt = 'Cortinas e persianas Blackout em ambiente decorado', schema = [], assuntoWhatsapp, type = 'website' } = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = image.startsWith('http') ? image : absUrl(image, Astro.site);
+const desc = limpar(description);
+const fullTitle = title.includes('Blackout') ? title : `${title} | Blackout Cortinas`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [organizacao(Astro.site), ...schema.filter(Boolean)],
+};
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    {
+      IS_HOMOLOG ? (
+        <meta name="robots" content="noindex, nofollow" />
+      ) : (
+        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+      )
+    }
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#000000" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" type="image/png" sizes="32x32" href={url('/favicon-32.png')} />
+    <link rel="icon" type="image/png" sizes="192x192" href={url('/favicon-192.png')} />
+    <link rel="apple-touch-icon" href={url('/favicon-192.png')} />
+    <link rel="sitemap" href={url('/sitemap-index.xml')} />
+
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={EMPRESA.nome} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <slot name="head" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+    {IS_HOMOLOG && <div class="homolog-bar">Versão de homologação — não indexada. Trechos em amarelo aguardam confirmação.</div>}
+    <Header />
+    <main id="conteudo">
+      <slot />
+    </main>
+    <Footer />
+    <WhatsAppFloat assunto={assuntoWhatsapp} />
+  </body>
+</html>
+
+<style>
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    z-index: 1000;
+    background: var(--color-white);
+    color: var(--color-black);
+    padding: 0.5rem 1rem;
+  }
+  .skip-link:focus {
+    left: 0.5rem;
+    top: 0.5rem;
+  }
+  .homolog-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 350;
+    background: #ffd84d;
+    color: #000;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-align: center;
+    padding: 0.25rem 90px 0.25rem 0.75rem;
+  }
+</style>

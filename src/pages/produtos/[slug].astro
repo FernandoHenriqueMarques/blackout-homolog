@@ -1,0 +1,308 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import CtaLojas from '../../components/CtaLojas.astro';
+import FaqList from '../../components/FaqList.astro';
+import ProdutoCard from '../../components/ProdutoCard.astro';
+import { PRODUTOS, type Produto } from '../../data/produtos';
+import { AMBIENTES, ETAPAS_ORCAMENTO } from '../../data/conteudo';
+import { breadcrumb, faqPage, produto as produtoSchema } from '../../lib/schema';
+import { marcar } from '../../lib/util';
+
+export function getStaticPaths() {
+  return PRODUTOS.map((p) => ({ params: { slug: p.slug }, props: { produto: p } }));
+}
+
+const { produto: p } = Astro.props as { produto: Produto };
+
+const og = await getImage({ src: p.imagem, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 75 });
+const ogAbs = new URL(og.src, Astro.site).href;
+
+const migalhas = [
+  { nome: 'Início', path: '/' },
+  { nome: 'Produtos', path: '/produtos/' },
+  { nome: p.nome, path: `/produtos/${p.slug}/` },
+];
+
+const fotosAmbientes = AMBIENTES.filter((a) => a.produtos.includes(p.slug));
+const relacionados = PRODUTOS.filter(
+  (o) => o.slug !== p.slug && fotosAmbientes.some((a) => a.produtos.includes(o.slug)),
+).slice(0, 3);
+const outros = relacionados.length >= 3 ? relacionados : [...relacionados, ...PRODUTOS.filter((o) => o.slug !== p.slug && !relacionados.includes(o))].slice(0, 3);
+
+const schema = [produtoSchema(p, ogAbs, Astro.site), breadcrumb(migalhas, Astro.site), faqPage(p.faq)];
+---
+
+<Base
+  title={`${p.nome} sob medida em Fortaleza e Mossoró`}
+  description={p.descricaoCurta}
+  image={ogAbs}
+  imageAlt={p.imagemAlt}
+  schema={schema}
+  assuntoWhatsapp={p.assunto}
+>
+  <Breadcrumbs itens={migalhas} />
+
+  <article>
+    <header class="container produto-hero">
+      <div class="produto-hero-texto">
+        <p class="kicker">Blackout · Sob medida</p>
+        <h1>{p.nome}</h1>
+        {p.intro.map((par) => <p class="lead" set:html={marcar(par)} />)}
+        <a class="btn btn-primary" href="#orcamento">Pedir orçamento</a>
+      </div>
+      <div class="produto-hero-img">
+        <Image
+          src={p.imagem}
+          alt={p.imagemAlt}
+          width={900}
+          height={675}
+          widths={[400, 640, 900]}
+          sizes="(min-width: 900px) 520px, 92vw"
+          format="webp"
+          quality={70}
+          loading="eager"
+          fetchpriority="high"
+        />
+      </div>
+    </header>
+
+    <section class="container">
+      <h2 class="titulo-sec">Tipos e modelos</h2>
+      <ul class="tipos">
+        {
+          p.tipos.map((t) => (
+            <li>
+              <h3>{t.nome}</h3>
+              <p set:html={marcar(t.descricao)} />
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="section-alt">
+      <div class="container dois">
+        <div>
+          <h2 class="titulo-sec">Ambientes indicados</h2>
+          <ul class="chips">
+            {p.ambientes.map((a) => <li>{a}</li>)}
+          </ul>
+        </div>
+        <div class="info-box">
+          <h2 class="titulo-sec">Prazo e garantia</h2>
+          <h3>Prazo</h3>
+          <p set:html={marcar(p.prazo)} />
+          <h3>Garantia</h3>
+          <p set:html={marcar(p.garantia)} />
+        </div>
+      </div>
+    </section>
+
+    <section class="container">
+      <h2 class="titulo-sec">Como funciona o orçamento</h2>
+      <ol class="etapas">
+        {
+          ETAPAS_ORCAMENTO.map((e) => (
+            <li>
+              <h3>{e.titulo}</h3>
+              <p set:html={marcar(e.texto)} />
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    {
+      fotosAmbientes.length > 0 && (
+        <section class="container">
+          <h2 class="titulo-sec">Fotos de ambientes</h2>
+          <div class="galeria">
+            {fotosAmbientes.map((a) => (
+              <figure>
+                <Image src={a.imagem} alt={`${p.nome} — ambiente: ${a.nome}`} width={520} height={520} widths={[320, 520]} sizes="(min-width: 900px) 280px, 46vw" format="webp" quality={65} />
+                <figcaption>{a.nome}</figcaption>
+              </figure>
+            ))}
+          </div>
+          <p class="nota">
+            <mark class="confirmar">[CONFIRMAR] trocar por fotos reais de {p.nome.toLowerCase()} (Instagram @blackoutcortinas)</mark>
+          </p>
+        </section>
+      )
+    }
+
+    <section class="container container-narrow">
+      <h2 class="titulo-sec">Perguntas frequentes sobre {p.nome.toLowerCase()}</h2>
+      <FaqList faq={p.faq} />
+    </section>
+
+    <section class="container" id="orcamento">
+      <CtaLojas assunto={p.assunto} titulo={`Orçamento de ${p.nome.toLowerCase()}`} />
+    </section>
+  </article>
+
+  <section class="container outros">
+    <h2 class="titulo-sec">Veja também</h2>
+    <div class="grid-outros">
+      {outros.map((o) => <ProdutoCard produto={o} />)}
+    </div>
+  </section>
+</Base>
+
+<style>
+  section {
+    padding-top: var(--space-lg);
+    padding-bottom: var(--space-lg);
+  }
+
+  .produto-hero {
+    display: grid;
+    gap: var(--space-lg);
+    align-items: center;
+    padding-top: var(--space-md);
+    padding-bottom: var(--space-lg);
+  }
+  @media (min-width: 900px) {
+    .produto-hero {
+      grid-template-columns: 1.1fr 0.9fr;
+    }
+  }
+  .kicker {
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: var(--font-size-sm);
+    color: var(--color-primary-strong);
+    margin-bottom: 0.5rem;
+  }
+  h1 {
+    font-size: clamp(2.2rem, 5vw, 3.2rem);
+  }
+  .lead {
+    font-size: 1.08rem;
+    color: #d8d8d8;
+  }
+  .produto-hero-img img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+
+  .titulo-sec {
+    font-size: var(--font-size-xl);
+    margin-bottom: var(--space-md);
+    padding-left: 0.75rem;
+    border-left: 3px solid var(--color-primary);
+  }
+
+  .tipos {
+    display: grid;
+    gap: var(--space-sm);
+  }
+  @media (min-width: 700px) {
+    .tipos {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  .tipos li {
+    background: var(--color-gray-dark);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    padding: var(--space-sm) var(--space-md);
+  }
+  .tipos h3 {
+    font-size: 1.1rem;
+    margin-bottom: 0.35rem;
+  }
+  .tipos p {
+    margin: 0;
+    font-size: var(--font-size-sm);
+  }
+
+  .dois {
+    display: grid;
+    gap: var(--space-lg);
+  }
+  @media (min-width: 900px) {
+    .dois {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .chips li {
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 999px;
+    padding: 0.35rem 0.9rem;
+    font-size: var(--font-size-sm);
+  }
+  .info-box h3 {
+    font-size: 1.05rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .etapas {
+    margin: 0;
+    padding-left: 1.25rem;
+    display: grid;
+    gap: var(--space-sm);
+  }
+  @media (min-width: 900px) {
+    .etapas {
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-md);
+    }
+  }
+  .etapas li::marker {
+    color: var(--color-primary-strong);
+    font-weight: 700;
+  }
+  .etapas h3 {
+    font-size: 1.05rem;
+    margin-bottom: 0.25rem;
+  }
+  .etapas p {
+    font-size: var(--font-size-sm);
+    margin: 0;
+  }
+
+  .galeria {
+    display: grid;
+    gap: var(--space-sm);
+    grid-template-columns: repeat(2, 1fr);
+  }
+  @media (min-width: 900px) {
+    .galeria {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  .galeria figure {
+    margin: 0;
+  }
+  .galeria img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+  .galeria figcaption {
+    font-size: var(--font-size-sm);
+    color: var(--color-gray-light);
+    padding-top: 0.35rem;
+  }
+  .nota {
+    margin-top: var(--space-sm);
+  }
+
+  .grid-outros {
+    display: grid;
+    gap: var(--space-md);
+  }
+  @media (min-width: 700px) {
+    .grid-outros {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

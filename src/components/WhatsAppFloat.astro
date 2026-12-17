@@ -1,0 +1,165 @@
+---
+import Icon from './Icon.astro';
+import { LOJAS, whatsappLink } from '../data/site';
+
+interface Props {
+  assunto?: string;
+}
+const { assunto } = Astro.props;
+---
+
+<button type="button" class="wa-float" aria-label="Falar no WhatsApp" aria-haspopup="dialog" aria-controls="wa-modal">
+  <Icon name="whatsapp" size={28} />
+</button>
+
+<div class="wa-modal" id="wa-modal" hidden>
+  <div class="wa-backdrop" data-wa-close></div>
+  <div class="wa-dialog" role="dialog" aria-modal="true" aria-labelledby="wa-title">
+    <button type="button" class="wa-close" aria-label="Fechar" data-wa-close><Icon name="close" size={22} /></button>
+    <h2 id="wa-title">Com qual loja você quer falar?</h2>
+    <p>Escolha a unidade para abrir o WhatsApp:</p>
+    <div class="wa-actions">
+      {
+        LOJAS.map((loja) => (
+          <a href={whatsappLink(loja, assunto)} target="_blank" rel="noopener noreferrer" class="wa-store" data-wa-close>
+            <Icon name="whatsapp" size={18} />
+            {loja.cidade} <small>{loja.telefoneExibicao}</small>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</div>
+
+<style>
+  .wa-float {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: var(--z-floating);
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background-color: #25d366;
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform var(--transition-base);
+  }
+
+  .wa-float:hover {
+    transform: scale(1.08);
+  }
+
+  .wa-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: var(--z-modal);
+    display: grid;
+    place-items: center;
+    padding: var(--space-sm);
+  }
+
+  .wa-modal[hidden] {
+    display: none;
+  }
+
+  .wa-backdrop {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.75);
+  }
+
+  .wa-dialog {
+    position: relative;
+    width: min(92vw, 420px);
+    background: linear-gradient(135deg, var(--color-gray-dark), var(--color-gray));
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    padding: var(--space-md);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  }
+
+  .wa-dialog h2 {
+    font-size: 1.2rem;
+    margin-bottom: 0.25rem;
+    padding-right: 2rem;
+  }
+
+  .wa-dialog p {
+    font-size: var(--font-size-sm);
+  }
+
+  .wa-close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+  }
+
+  .wa-actions {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .wa-store {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 52px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    transition: background-color var(--transition-base);
+  }
+
+  .wa-store small {
+    font-weight: 400;
+    color: var(--color-gray-light);
+    text-transform: none;
+  }
+
+  .wa-store:hover {
+    background-color: #1ea952;
+  }
+
+  .wa-store:hover small {
+    color: #fff;
+  }
+</style>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('.wa-float');
+  const modal = document.getElementById('wa-modal');
+
+  if (btn && modal) {
+    const fechar = () => {
+      modal.hidden = true;
+      btn.focus();
+    };
+    btn.addEventListener('click', () => {
+      modal.hidden = !modal.hidden;
+      if (!modal.hidden) modal.querySelector<HTMLAnchorElement>('.wa-store')?.focus();
+    });
+    modal.querySelectorAll('[data-wa-close]').forEach((el) => el.addEventListener('click', fechar));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !modal.hidden) fechar();
+    });
+  }
+</script>

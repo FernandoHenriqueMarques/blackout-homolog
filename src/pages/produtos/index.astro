@@ -1,0 +1,70 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ProdutoCard from '../../components/ProdutoCard.astro';
+import CtaLojas from '../../components/CtaLojas.astro';
+import { PRODUTOS } from '../../data/produtos';
+import { breadcrumb } from '../../lib/schema';
+import { absUrl } from '../../lib/util';
+
+const migalhas = [
+  { nome: 'Início', path: '/' },
+  { nome: 'Produtos', path: '/produtos/' },
+];
+const lista = {
+  '@type': 'ItemList',
+  name: 'Produtos Blackout',
+  itemListElement: PRODUTOS.map((p, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: p.nome,
+    url: absUrl(`/produtos/${p.slug}/`, Astro.site),
+  })),
+};
+---
+
+<Base
+  title="Produtos: cortinas, persianas, toldos e mais"
+  description="Conheça os produtos da Blackout: cortinas, persianas, cortinas motorizadas, tela solar, toldos, papel de parede, piso vinílico, tapetes, cabeceiras e cortina hospitalar."
+  schema={[breadcrumb(migalhas, Astro.site), lista]}
+>
+  <Breadcrumbs itens={migalhas} />
+  <section class="container">
+    <h1>Produtos</h1>
+    <p class="intro">
+      Todos os produtos são feitos sob medida, com medição no local e instalação pela equipe Blackout, a partir dos showrooms de Fortaleza e Mossoró.
+    </p>
+    <div class="grid">
+      {PRODUTOS.map((p) => <ProdutoCard produto={p} headingLevel="h2" />)}
+    </div>
+  </section>
+  <section class="container">
+    <CtaLojas />
+  </section>
+</Base>
+
+<style>
+  section {
+    padding-top: var(--space-lg);
+    padding-bottom: var(--space-lg);
+  }
+  .intro {
+    max-width: 65ch;
+    font-size: 1.08rem;
+    margin-bottom: var(--space-lg);
+  }
+  .grid {
+    display: grid;
+    gap: var(--space-md);
+  }
+  @media (min-width: 700px) {
+    .grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 1024px) {
+    .grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

@@ -1,0 +1,65 @@
+---
+import type { Faq } from '../data/produtos';
+import { marcar } from '../lib/util';
+interface Props {
+  faq: Faq[];
+  headingLevel?: 'h2' | 'h3';
+}
+const { faq, headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+---
+
+<div class="faq">
+  {
+    faq.map((f) => (
+      <details>
+        <summary>
+          <H class="pergunta" set:html={marcar(f.pergunta)} />
+        </summary>
+        <p set:html={marcar(f.resposta)} />
+      </details>
+    ))
+  }
+</div>
+
+<style>
+  .faq {
+    display: grid;
+    gap: 0.75rem;
+  }
+  details {
+    background: var(--color-gray-dark);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 0 var(--space-sm);
+  }
+  summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 0;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: '+';
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--color-primary-strong);
+    flex-shrink: 0;
+  }
+  details[open] summary::after {
+    content: '−';
+  }
+  .pergunta {
+    font-size: 1.05rem;
+    margin: 0;
+  }
+  p {
+    margin: 0 0 1rem;
+  }
+</style>

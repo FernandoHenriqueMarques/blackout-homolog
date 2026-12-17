@@ -1,0 +1,115 @@
+---
+import Icon from './Icon.astro';
+import { type Loja, enderecoLinha, mapaEmbed, mapaLink, whatsappLink } from '../data/site';
+import { url } from '../lib/util';
+interface Props {
+  loja: Loja;
+  /** mostra o mapa embutido (iframe carregado só ao clicar) */
+  mapa?: boolean;
+  link?: boolean;
+  headingLevel?: 'h2' | 'h3';
+}
+const { loja, mapa = true, link = true, headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+---
+
+<article class="loja-card">
+  {
+    mapa && (
+      <div class="mapa" data-src={mapaEmbed(loja)} data-title={`Mapa — ${loja.nome}`}>
+        <button type="button" class="mapa-btn">
+          <Icon name="pin" size={28} />
+          <span>Ver mapa de {loja.cidade}</span>
+        </button>
+      </div>
+    )
+  }
+  <div class="info">
+    <H class="nome">{link ? <a href={url(`/lojas/${loja.slug}/`)}>{loja.nome}</a> : loja.nome}</H>
+    <p><Icon name="pin" size={16} /><span>{enderecoLinha(loja)}<br />{loja.cidade} – {loja.uf}, {loja.cep}</span></p>
+    {loja.horariosTexto.map((h) => <p><Icon name="clock" size={16} /><span>{h}</span></p>)}
+    <p><Icon name="phone" size={16} /><a href={`tel:${loja.telefone}`}>{loja.telefoneExibicao}</a></p>
+    <div class="acoes">
+      <a class="btn btn-primary" href={whatsappLink(loja)} target="_blank" rel="noopener noreferrer"><Icon name="whatsapp" size={18} /> WhatsApp</a>
+      <a class="btn" href={mapaLink(loja)} target="_blank" rel="noopener noreferrer">Como chegar</a>
+    </div>
+  </div>
+</article>
+
+<style>
+  .loja-card {
+    background: var(--color-gray-dark);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    overflow: hidden;
+  }
+  .mapa {
+    height: 260px;
+    background:
+      radial-gradient(circle at 50% 45%, rgba(195, 0, 0, 0.25), transparent 60%),
+      repeating-linear-gradient(45deg, #151515 0 12px, #121212 12px 24px);
+  }
+  .mapa :global(iframe) {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+  .mapa-btn {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: var(--font-size-sm);
+  }
+  .mapa-btn :global(svg) {
+    color: var(--color-primary-strong);
+  }
+  .info {
+    padding: var(--space-md);
+  }
+  .nome {
+    font-size: var(--font-size-lg);
+    margin-bottom: var(--space-sm);
+  }
+  .nome a:hover {
+    color: var(--color-primary-strong);
+  }
+  p {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+    margin-bottom: 0.5rem;
+    font-size: var(--font-size-sm);
+  }
+  p :global(svg) {
+    color: var(--color-primary-strong);
+    flex-shrink: 0;
+    margin-top: 0.25rem;
+  }
+  .acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: var(--space-sm);
+  }
+</style>
+
+<script>
+  // Mapa do Google só carrega quando a pessoa pede (economiza ~500 KB por iframe).
+  document.querySelectorAll<HTMLElement>('.mapa[data-src]').forEach((box) => {
+    box.querySelector('button')?.addEventListener('click', () => {
+      const iframe = document.createElement('iframe');
+      iframe.src = box.dataset.src!;
+      iframe.title = box.dataset.title || 'Mapa';
+      iframe.loading = 'lazy';
+      iframe.referrerPolicy = 'no-referrer-when-downgrade';
+      box.replaceChildren(iframe);
+    });
+  });
+</script>

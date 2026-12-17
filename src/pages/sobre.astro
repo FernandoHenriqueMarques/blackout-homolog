@@ -1,0 +1,92 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import CtaLojas from '../components/CtaLojas.astro';
+import { EMPRESA, LOJAS } from '../data/site';
+import { CLIENTES } from '../data/conteudo';
+import { breadcrumb } from '../lib/schema';
+import { url } from '../lib/util';
+import sobre from '../assets/images/sobre/sobre.jpg';
+
+const migalhas = [
+  { nome: 'Início', path: '/' },
+  { nome: 'Sobre nós', path: '/sobre/' },
+];
+---
+
+<Base
+  title="Sobre a Blackout"
+  description={`A Blackout é especializada em cortinas, persianas e toldos há mais de ${EMPRESA.anosExperiencia} anos, com showrooms em Fortaleza e Mossoró e atendimento no Ceará e Rio Grande do Norte.`}
+  schema={[breadcrumb(migalhas, Astro.site), { '@type': 'AboutPage', name: 'Sobre a Blackout', url: new URL(url('/sobre/'), Astro.site).href }]}
+>
+  <Breadcrumbs itens={migalhas} />
+  <section class="container sobre">
+    <div class="prose">
+      <h1>Sobre a Blackout</h1>
+      <p>A Blackout é uma empresa especializada em cortinas, persianas e toldos.</p>
+      <p>Há mais de {EMPRESA.anosExperiencia} anos, somos incansáveis em levar conforto, inovação, tecnologia e qualidade aos projetos de nossos clientes.</p>
+      <p>
+        Com showrooms em <a href={url('/lojas/fortaleza/')}>Fortaleza</a> e <a href={url('/lojas/mossoro/')}>Mossoró</a>, a Blackout oferece aos estados do Ceará e do Rio Grande do Norte o melhor em cortinas, persianas, sistemas de proteção solar (toldos), papéis de parede, piso vinílico, tapetes e cabeceiras.
+      </p>
+      <p>Entre os nossos diferenciais está uma equipe qualificada desde o atendimento até a produção e a instalação dos nossos produtos.</p>
+      <p>
+        Atendemos residências, empresas e instituições de saúde. Entre nossos clientes corporativos estão {CLIENTES.map((c) => c.nome).join(', ')}.
+      </p>
+      <p><mark class="confirmar">[CONFIRMAR] ano de fundação, história da empresa e fundadores</mark></p>
+    </div>
+    <div>
+      <Image src={sobre} alt="Showroom da Blackout Cortinas" widths={[400, 700]} sizes="(min-width: 900px) 420px, 92vw" format="webp" quality={70} />
+    </div>
+  </section>
+
+  <section class="container numeros">
+    <div><strong>+{EMPRESA.anosExperiencia}</strong><span>anos de experiência</span></div>
+    <div><strong>{LOJAS.length}</strong><span>showrooms (CE e RN)</span></div>
+    <div><strong>11</strong><span>linhas de produtos</span></div>
+  </section>
+
+  <section class="container">
+    <CtaLojas />
+  </section>
+</Base>
+
+<style>
+  section {
+    padding-top: var(--space-lg);
+    padding-bottom: var(--space-lg);
+  }
+  .sobre {
+    display: grid;
+    gap: var(--space-lg);
+    align-items: center;
+  }
+  @media (min-width: 900px) {
+    .sobre {
+      grid-template-columns: 1.2fr 0.8fr;
+    }
+  }
+  .prose p {
+    font-size: 1.08rem;
+  }
+  .numeros {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-sm);
+    text-align: center;
+  }
+  .numeros div {
+    border-top: 2px solid var(--color-primary);
+    padding-top: var(--space-sm);
+    display: flex;
+    flex-direction: column;
+  }
+  .numeros strong {
+    font-size: clamp(1.8rem, 6vw, 2.8rem);
+    line-height: 1.1;
+  }
+  .numeros span {
+    color: var(--color-gray-light);
+    font-size: var(--font-size-sm);
+  }
+</style>

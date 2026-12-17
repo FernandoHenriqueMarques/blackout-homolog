@@ -1,0 +1,415 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import ProdutoCard from '../components/ProdutoCard.astro';
+import LojaCard from '../components/LojaCard.astro';
+import CtaLojas from '../components/CtaLojas.astro';
+import { PRODUTOS, getProduto } from '../data/produtos';
+import { AMBIENTES, CLIENTES, DEPOIMENTOS, ETAPAS_ORCAMENTO } from '../data/conteudo';
+import { EMPRESA, LOJAS } from '../data/site';
+import { loja as lojaSchema } from '../lib/schema';
+import { marcar, url } from '../lib/util';
+import sobre from '../assets/images/sobre/sobre.jpg';
+
+const schema = [
+  {
+    '@type': 'WebSite',
+    '@id': new URL('#website', new URL(url('/'), Astro.site)).href,
+    name: EMPRESA.nome,
+    url: new URL(url('/'), Astro.site).href,
+    inLanguage: 'pt-BR',
+  },
+  ...LOJAS.map((l) => lojaSchema(l, Astro.site)),
+];
+---
+
+<Base
+  title="Blackout Cortinas, Persianas e Toldos | Fortaleza e Mossoró"
+  description={`Cortinas, persianas, toldos, tela solar e papel de parede sob medida em Fortaleza e Mossoró. Há mais de ${EMPRESA.anosExperiencia} anos em projetos residenciais, corporativos e hospitalares.`}
+  schema={schema}
+>
+  <Hero />
+
+  <section id="produtos">
+    <div class="container">
+      <h2 class="section-title">Produtos</h2>
+      <p class="section-intro">
+        Tudo é feito sob medida: medimos no local, indicamos o produto certo para cada ambiente e cuidamos da instalação.
+      </p>
+      <div class="grid-produtos">
+        {PRODUTOS.map((p) => <ProdutoCard produto={p} />)}
+      </div>
+    </div>
+  </section>
+
+  <section id="ambientes" class="section-alt">
+    <div class="container">
+      <h2 class="section-title">Ambientes</h2>
+      <div class="grid-ambientes">
+        {
+          AMBIENTES.map((a) => (
+            <figure class="ambiente">
+              <Image src={a.imagem} alt={a.nome} width={720} height={900} widths={[320, 480, 720]} sizes="(min-width: 1024px) 290px, (min-width: 700px) 30vw, 46vw" format="webp" quality={65} />
+              <figcaption>
+                <strong>{a.nome}</strong>
+                <span>
+                  {a.produtos.map((slug, i) => (
+                    <>
+                      {i > 0 && ' · '}
+                      <a href={url(`/produtos/${slug}/`)}>{getProduto(slug)?.nome}</a>
+                    </>
+                  ))}
+                </span>
+              </figcaption>
+            </figure>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section id="como-funciona">
+    <div class="container">
+      <h2 class="section-title">Como funciona o orçamento</h2>
+      <ol class="etapas">
+        {
+          ETAPAS_ORCAMENTO.map((e, i) => (
+            <li>
+              <span class="num">{i + 1}</span>
+              <h3>{e.titulo}</h3>
+              <p set:html={marcar(e.texto)} />
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section id="clientes" class="section-alt">
+    <div class="container">
+      <h2 class="section-title">Clientes</h2>
+      <p class="section-intro">Empresas que confiam na Blackout em projetos corporativos e hospitalares.</p>
+    </div>
+    <div class="marquee" aria-label="Logos de clientes">
+      <ul class="marquee-track">
+        {
+          [...CLIENTES, ...CLIENTES].map((c, i) => (
+            <li aria-hidden={i >= CLIENTES.length ? 'true' : undefined}>
+              <Image src={c.logo} alt={i < CLIENTES.length ? c.nome : ''} height={60} densities={[1, 2]} format="webp" quality={80} />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section id="sobre">
+    <div class="container sobre">
+      <div class="sobre-texto">
+        <h2 class="section-title left">Sobre nós</h2>
+        <p>A Blackout é uma empresa especializada em cortinas, persianas e toldos.</p>
+        <p>Há mais de {EMPRESA.anosExperiencia} anos, somos incansáveis em levar conforto, inovação, tecnologia e qualidade aos projetos de nossos clientes.</p>
+        <p>
+          Com showrooms em Fortaleza e Mossoró, a Blackout oferece aos estados do Ceará e do Rio Grande do Norte o melhor em cortinas, persianas, sistemas de proteção solar (toldos), papéis de parede, piso vinílico, tapetes e cabeceiras.
+        </p>
+        <p>Entre os nossos diferenciais está uma equipe qualificada desde o atendimento até a produção e a instalação dos nossos produtos.</p>
+        <a class="btn" href={url('/sobre/')}>Conheça a Blackout</a>
+      </div>
+      <div class="sobre-imagem">
+        <Image src={sobre} alt="Showroom da Blackout Cortinas" widths={[400, 700]} sizes="(min-width: 768px) 420px, 92vw" format="webp" quality={70} />
+      </div>
+    </div>
+  </section>
+
+  <section id="depoimentos" class="section-alt">
+    <div class="container">
+      <h2 class="section-title">Depoimentos</h2>
+      <ul class="depoimentos">
+        {
+          DEPOIMENTOS.map((d) => (
+            <li class="depoimento">
+              <blockquote>
+                <p>“{d.texto}”</p>
+              </blockquote>
+              <div class="autor">
+                <Image src={d.foto} alt="" width={48} height={48} densities={[1, 2]} format="webp" />
+                <span>
+                  <strong>{d.nome}</strong>
+                  <small>Avaliação no Google</small>
+                </span>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section id="lojas">
+    <div class="container">
+      <h2 class="section-title">Nossas lojas</h2>
+      <div class="grid-lojas">
+        {LOJAS.map((l) => <LojaCard loja={l} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-final">
+    <div class="container">
+      <CtaLojas />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .section-intro {
+    text-align: center;
+    max-width: 60ch;
+    margin: calc(-1 * var(--space-md)) auto var(--space-lg);
+  }
+
+  .grid-produtos {
+    display: grid;
+    gap: var(--space-md);
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 700px) {
+    .grid-produtos {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 1024px) {
+    .grid-produtos {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .grid-ambientes {
+    display: grid;
+    gap: var(--space-sm);
+    grid-template-columns: repeat(2, 1fr);
+  }
+  @media (min-width: 700px) {
+    .grid-ambientes {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  @media (min-width: 1024px) {
+    .grid-ambientes {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  .ambiente {
+    position: relative;
+    margin: 0;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+  }
+  .ambiente img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .ambiente figcaption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 2.5rem 0.75rem 0.75rem;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .ambiente strong {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 1.05rem;
+  }
+  .ambiente span {
+    font-size: var(--font-size-xs);
+    color: #ddd;
+    line-height: 1.5;
+  }
+  .ambiente a {
+    text-decoration: underline;
+    text-decoration-color: var(--color-primary);
+    text-underline-offset: 2px;
+  }
+
+  .etapas {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-md);
+    grid-template-columns: 1fr;
+    counter-reset: etapa;
+  }
+  @media (min-width: 700px) {
+    .etapas {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 1024px) {
+    .etapas {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  .etapas li {
+    border-top: 2px solid var(--color-primary);
+    padding-top: var(--space-sm);
+  }
+  .num {
+    font-size: 2.25rem;
+    font-weight: 700;
+    color: var(--color-primary-strong);
+    line-height: 1;
+  }
+  .etapas h3 {
+    margin: 0.5rem 0;
+  }
+  .etapas p {
+    font-size: var(--font-size-sm);
+    margin: 0;
+  }
+
+  .marquee {
+    overflow: hidden;
+    mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  }
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee 40s linear infinite;
+  }
+  .marquee:hover .marquee-track {
+    animation-play-state: paused;
+  }
+  .marquee-track li {
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+  }
+  .marquee-track img {
+    height: 60px;
+    width: auto;
+    border-radius: 4px;
+  }
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-track {
+      animation: none;
+      flex-wrap: wrap;
+      width: auto;
+      justify-content: center;
+      row-gap: 1.5rem;
+    }
+    .marquee-track li[aria-hidden] {
+      display: none;
+    }
+  }
+
+  .sobre {
+    display: grid;
+    gap: var(--space-lg);
+    align-items: center;
+  }
+  @media (min-width: 768px) {
+    .sobre {
+      grid-template-columns: 1.2fr 0.8fr;
+    }
+  }
+  .section-title.left {
+    justify-content: flex-start;
+  }
+  .section-title.left::before {
+    display: none;
+  }
+  .sobre-texto p {
+    font-size: 1.08rem;
+  }
+  .sobre-imagem img {
+    width: 100%;
+    max-width: 460px;
+    margin: 0 auto;
+  }
+
+  .depoimentos {
+    display: flex;
+    gap: var(--space-md);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: var(--space-sm);
+    scrollbar-width: thin;
+  }
+  .depoimento {
+    flex: 0 0 min(85vw, 340px);
+    scroll-snap-align: start;
+    background: linear-gradient(135deg, var(--color-gray-dark), var(--color-gray));
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: var(--space-md);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  @media (min-width: 1200px) {
+    .depoimentos {
+      overflow: visible;
+    }
+    .depoimento {
+      flex: 1 1 0;
+    }
+  }
+  blockquote {
+    margin: 0;
+  }
+  blockquote p {
+    color: var(--color-white);
+    font-style: italic;
+    line-height: 1.6;
+  }
+  .autor {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .autor img {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 2px solid var(--color-primary);
+  }
+  .autor span {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.3;
+  }
+  .autor strong {
+    color: var(--color-primary-strong);
+    font-size: var(--font-size-sm);
+  }
+  .autor small {
+    color: var(--color-gray-light);
+  }
+
+  .grid-lojas {
+    display: grid;
+    gap: var(--space-md);
+  }
+  @media (min-width: 768px) {
+    .grid-lojas {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .cta-final {
+    padding-top: 0;
+  }
+</style>

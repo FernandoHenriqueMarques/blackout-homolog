@@ -1,0 +1,52 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import FaqList from '../components/FaqList.astro';
+import CtaLojas from '../components/CtaLojas.astro';
+import { FAQ_GERAL } from '../data/conteudo';
+import { PRODUTOS } from '../data/produtos';
+import { breadcrumb, faqPage } from '../lib/schema';
+import { url } from '../lib/util';
+
+const migalhas = [
+  { nome: 'Início', path: '/' },
+  { nome: 'Perguntas frequentes', path: '/perguntas-frequentes/' },
+];
+---
+
+<Base
+  title="Perguntas frequentes"
+  description="Dúvidas sobre orçamento, medição, prazo, garantia e pagamento de cortinas, persianas e toldos na Blackout, em Fortaleza e Mossoró."
+  schema={[breadcrumb(migalhas, Astro.site), faqPage(FAQ_GERAL)]}
+>
+  <Breadcrumbs itens={migalhas} />
+  <section class="container container-narrow">
+    <h1>Perguntas frequentes</h1>
+    <FaqList faq={FAQ_GERAL} headingLevel="h2" />
+
+    <h2 class="sub">Dúvidas por produto</h2>
+    <ul class="por-produto">
+      {PRODUTOS.map((p) => <li><a class="link" href={url(`/produtos/${p.slug}/`)}>{p.nome}</a></li>)}
+    </ul>
+  </section>
+  <section class="container">
+    <CtaLojas titulo="Não encontrou sua dúvida?" texto="Fale com a gente pelo WhatsApp." />
+  </section>
+</Base>
+
+<style>
+  section {
+    padding-top: var(--space-lg);
+    padding-bottom: var(--space-lg);
+  }
+  .sub {
+    margin-top: var(--space-xl);
+    font-size: var(--font-size-xl);
+  }
+  .por-produto {
+    columns: 2;
+  }
+  .por-produto li {
+    padding: 0.25rem 0;
+  }
+</style>

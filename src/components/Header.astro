@@ -1,0 +1,167 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/images/logo/logo-blackout.png';
+import Icon from './Icon.astro';
+import { url } from '../lib/util';
+
+const links = [
+  { href: url('/'), label: 'Início' },
+  { href: url('/produtos/'), label: 'Produtos' },
+  { href: url('/#ambientes'), label: 'Ambientes' },
+  { href: url('/lojas/'), label: 'Lojas' },
+  { href: url('/perguntas-frequentes/'), label: 'Dúvidas' },
+  { href: url('/sobre/'), label: 'Sobre nós' },
+];
+const atual = Astro.url.pathname;
+---
+
+<header class="site-header">
+  <div class="container header-content">
+    <a href={url('/')} class="logo-link" aria-label="Blackout Cortinas — página inicial">
+      <Image src={logo} alt="Blackout Cortinas, Persianas e Toldos" width={237} height={40} densities={[1, 2]} class="logo" loading="eager" fetchpriority="high" />
+    </a>
+
+    <button class="menu-toggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu">
+      <Icon name="menu" size={28} />
+    </button>
+
+    <nav id="menu" class="menu" aria-label="Menu principal">
+      <button class="menu-close" aria-label="Fechar menu"><Icon name="close" size={28} /></button>
+      <ul>
+        {
+          links.map((l) => (
+            <li>
+              <a href={l.href} aria-current={l.href === atual ? 'page' : undefined}>
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: var(--header-height);
+    background-color: var(--color-black);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    z-index: var(--z-header);
+  }
+
+  .header-content {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    height: 36px;
+    width: auto;
+  }
+
+  .menu ul {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+  }
+
+  .menu a {
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.5rem 0;
+    border-bottom: 2px solid transparent;
+    transition: border-color var(--transition-base);
+  }
+
+  .menu a:hover,
+  .menu a[aria-current='page'] {
+    border-bottom-color: var(--color-primary);
+  }
+
+  .menu-toggle,
+  .menu-close {
+    display: none;
+    width: 44px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  @media (max-width: 899px) {
+    .menu-toggle {
+      display: inline-flex;
+    }
+
+    .menu {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100dvh;
+      background-color: var(--color-black);
+      z-index: var(--z-menu);
+      padding: calc(var(--header-height) + var(--space-md)) var(--container-padding) var(--space-lg);
+      display: none;
+    }
+
+    .menu[data-open] {
+      display: block;
+    }
+
+    .menu-close {
+      display: inline-flex;
+      position: absolute;
+      top: 10px;
+      right: var(--container-padding);
+    }
+
+    .menu ul {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+
+    .menu a {
+      font-size: var(--font-size-lg);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .logo {
+      height: 40px;
+    }
+  }
+</style>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
+  const menu = document.getElementById('menu');
+  const close = menu?.querySelector<HTMLButtonElement>('.menu-close');
+
+  function setOpen(open: boolean) {
+    if (!menu || !toggle) return;
+    menu.toggleAttribute('data-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    document.body.classList.toggle('menu-open', open);
+    if (open) close?.focus();
+  }
+
+  toggle?.addEventListener('click', () => setOpen(true));
+  close?.addEventListener('click', () => {
+    setOpen(false);
+    toggle?.focus();
+  });
+  menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menu?.hasAttribute('data-open')) setOpen(false);
+  });
+</script>

@@ -1,0 +1,46 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import LojaCard from '../../components/LojaCard.astro';
+import { LOJAS } from '../../data/site';
+import { breadcrumb, loja as lojaSchema } from '../../lib/schema';
+
+const migalhas = [
+  { nome: 'Início', path: '/' },
+  { nome: 'Lojas', path: '/lojas/' },
+];
+---
+
+<Base
+  title="Lojas em Fortaleza e Mossoró"
+  description="Showrooms da Blackout Cortinas em Fortaleza (Rua Costa Barros, Aldeota) e Mossoró (Bethânia Mall). Endereços, horários e WhatsApp."
+  schema={[breadcrumb(migalhas, Astro.site), ...LOJAS.map((l) => lojaSchema(l, Astro.site))]}
+>
+  <Breadcrumbs itens={migalhas} />
+  <section class="container">
+    <h1>Nossas lojas</h1>
+    <p class="intro">Visite um dos nossos showrooms para ver tecidos, modelos e acabamentos de perto, ou chame no WhatsApp para agendar uma medição.</p>
+    <div class="grid">
+      {LOJAS.map((l) => <LojaCard loja={l} headingLevel="h2" />)}
+    </div>
+  </section>
+</Base>
+
+<style>
+  section {
+    padding-top: var(--space-lg);
+  }
+  .intro {
+    max-width: 65ch;
+    margin-bottom: var(--space-lg);
+  }
+  .grid {
+    display: grid;
+    gap: var(--space-md);
+  }
+  @media (min-width: 768px) {
+    .grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

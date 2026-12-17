@@ -1,0 +1,74 @@
+---
+import { Image } from 'astro:assets';
+import type { Produto } from '../data/produtos';
+import { marcar, url } from '../lib/util';
+interface Props {
+  produto: Produto;
+  headingLevel?: 'h2' | 'h3';
+}
+const { produto: p, headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+---
+
+<a class="produto-card" href={url(`/produtos/${p.slug}/`)}>
+  <div class="thumb">
+    <Image src={p.imagem} alt={p.imagemAlt} width={800} height={600} widths={[360, 560, 800]} sizes="(min-width: 1024px) 380px, (min-width: 700px) 45vw, 92vw" format="webp" quality={70} />
+  </div>
+  <div class="body">
+    <H class="titulo">{p.nome}</H>
+    <p set:html={marcar(p.chamada)} />
+    <span class="mais">Ver detalhes <span aria-hidden="true">→</span></span>
+  </div>
+</a>
+
+<style>
+  .produto-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--color-gray-dark);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    overflow: hidden;
+    transition: border-color var(--transition-base), transform var(--transition-base);
+  }
+  .produto-card:hover {
+    border-color: var(--color-primary);
+    transform: translateY(-3px);
+  }
+  .thumb {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+  }
+  .thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+  .produto-card:hover .thumb img {
+    transform: scale(1.05);
+  }
+  .body {
+    padding: var(--space-sm) var(--space-sm) var(--space-md);
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  .titulo {
+    font-size: var(--font-size-lg);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.35rem;
+  }
+  p {
+    font-size: var(--font-size-sm);
+    margin-bottom: var(--space-sm);
+    flex: 1;
+  }
+  .mais {
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-primary-strong);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+</style>

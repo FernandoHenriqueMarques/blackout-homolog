@@ -1,0 +1,86 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import LojaCard from '../../components/LojaCard.astro';
+import ProdutoCard from '../../components/ProdutoCard.astro';
+import { LOJAS, enderecoLinha, type Loja } from '../../data/site';
+import { PRODUTOS } from '../../data/produtos';
+import { breadcrumb, loja as lojaSchema } from '../../lib/schema';
+import { url } from "../../lib/util";
+
+export function getStaticPaths() {
+  return LOJAS.map((l) => ({ params: { cidade: l.slug }, props: { loja: l } }));
+}
+const { loja } = Astro.props as { loja: Loja };
+const outra = LOJAS.find((l) => l.slug !== loja.slug)!;
+
+const migalhas = [
+  { nome: 'Início', path: '/' },
+  { nome: 'Lojas', path: '/lojas/' },
+  { nome: loja.cidade, path: `/lojas/${loja.slug}/` },
+];
+---
+
+<Base
+  title={`Cortinas e persianas em ${loja.cidade} — ${loja.nome}`}
+  description={`${loja.nome}: cortinas, persianas, toldos e papel de parede sob medida em ${loja.cidade}/${loja.uf}. ${enderecoLinha(loja)}. WhatsApp ${loja.telefoneExibicao}.`}
+  schema={[lojaSchema(loja, Astro.site), breadcrumb(migalhas, Astro.site)]}
+>
+  <Breadcrumbs itens={migalhas} />
+  <section class="container">
+    <h1>{loja.nome}</h1>
+    <p class="intro">
+      Showroom da Blackout em {loja.cidade} ({loja.estado}). Aqui você vê de perto tecidos, persianas e acabamentos, e agenda a medição no seu endereço. Atendemos {loja.cidade} e região. <mark class="confirmar">[CONFIRMAR cidades atendidas a partir desta loja]</mark>
+    </p>
+    <div class="loja-wrap">
+      <LojaCard loja={loja} link={false} headingLevel="h2" />
+    </div>
+  </section>
+
+  <section class="container">
+    <h2 class="titulo-sec">Produtos disponíveis em {loja.cidade}</h2>
+    <div class="grid">
+      {PRODUTOS.map((p) => <ProdutoCard produto={p} />)}
+    </div>
+  </section>
+
+  <section class="container">
+    <p>
+      Também estamos em <a class="link" href={url(`/lojas/${outra.slug}/`)}>{outra.cidade}</a>.
+    </p>
+  </section>
+</Base>
+
+<style>
+  section {
+    padding-top: var(--space-lg);
+    padding-bottom: var(--space-md);
+  }
+  .intro {
+    max-width: 70ch;
+    font-size: 1.08rem;
+    margin-bottom: var(--space-lg);
+  }
+  .loja-wrap {
+    max-width: 720px;
+  }
+  .titulo-sec {
+    font-size: var(--font-size-xl);
+    padding-left: 0.75rem;
+    border-left: 3px solid var(--color-primary);
+  }
+  .grid {
+    display: grid;
+    gap: var(--space-md);
+  }
+  @media (min-width: 700px) {
+    .grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 1024px) {
+    .grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>
